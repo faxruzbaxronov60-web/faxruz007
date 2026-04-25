@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GANTELMAN | Erkaklar kiyim do'koni 2026</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --dark-bg: #0a0a0a;
+            --light-bg: #f5f5f0;
+            --card-light: #ffffff;
+            --card-dark: #151515;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        body {
+            background-color: var(--light-bg);
+            color: #1a1a1a;
+            transition: 0.3s;
+        }
+
+        body.dark {
+            background-color: var(--dark-bg);
+            color: #fff;
+        }
+
+        header {
+            background: rgba(0,0,0,0.9);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .logo { font-size: 22px; font-weight: 900; color: #fff; text-transform: uppercase; }
+        .logo span { color: var(--primary); }
+
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+
+        .cart-icon-btn {
+            background: #2c2c2c; border: none; color: white;
+            padding: 8px 18px; border-radius: 40px; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; font-weight: bold; transition: 0.2s;
+        }
+        .cart-icon-btn:hover { background: var(--primary); }
+        .cart-count { background: var(--primary); border-radius: 50%; padding: 2px 8px; font-size: 14px; }
+
+        .theme-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold;
+        }
+
+        .admin-btn {
+            background: #444; color: #fff; border: none;
+            padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold;
+            transition: 0.2s;
+        }
+        .admin-btn:hover { background: #666; }
+
+        .hero {
+            height: 30vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1490114538077-0a7f8cb49891?auto=format&fit=crop&w=1500&q=80') center/cover;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: white; text-align: center;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .section-title { text-align: center; margin: 40px 0 20px; font-size: 28px; position: relative; }
+        .section-title::after { content: ''; display: block; width: 60px; height: 3px; background: var(--primary); margin: 10px auto; }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .card { 
+            background: var(--card-light); border-radius: 12px; overflow: hidden; 
+            transition: 0.3s; border: 1px solid #ddd; display: flex; flex-direction: column;
+        }
+        body.dark .card { background: var(--card-dark); border-color: #333; }
+
+        .img-box { height: 280px; overflow: hidden; background: #eee; }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card:hover .img-box img { transform: scale(1.08); }
+
+        .card-info { padding: 15px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-info h3 { font-size: 18px; margin-bottom: 8px; }
+        .price { color: var(--primary); font-weight: bold; font-size: 20px; margin-bottom: 15px; display: block; }
+
+        .buy-btn {
+            background: var(--primary); color: white; border: none; padding: 12px;
+            border-radius: 25px; font-weight: bold; cursor: pointer; transition: 0.2s; margin-top: auto;
+        }
+        .buy-btn:hover { transform: scale(1.03); box-shadow: 0 5px 15px rgba(255,71,87,0.3); }
+
+        /* Savat Modali */
+        .cart-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .cart-modal.active { display: flex; }
+        .cart-content {
+            background: white; width: 90%; max-width: 500px; border-radius: 20px;
+            padding: 20px; max-height: 80vh; overflow-y: auto;
+        }
+        body.dark .cart-content { background: #1a1a1a; color: white; }
+
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0; border-bottom: 1px solid #eee;
+        }
+        .cart-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { background: var(--primary); color: white; border: none; width: 25px; height: 25px; border-radius: 5px; cursor: pointer; }
+
+        .checkout-btn {
+            background: #27ae60; color: white; width: 100%; padding: 15px;
+            border-radius: 30px; margin-top: 20px; border: none; font-weight: bold; cursor: pointer;
+        }
+
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #333; color: white; padding: 10px 25px; border-radius: 30px;
+            display: none; z-index: 3000;
+        }
+
+        footer { text-align: center; padding: 40px; background: #000; color: #fff; margin-top: 50px; }
+
+        /* ===================== ADMIN LOGIN ===================== */
+        .admin-login-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92); z-index: 5000;
+            justify-content: center; align-items: center;
+        }
+        .admin-login-overlay.active { display: flex; }
+        .admin-login-box {
+            background: #1a1a1a; border: 2px solid var(--primary);
+            border-radius: 20px; padding: 40px; width: 90%; max-width: 380px;
+            text-align: center; color: white;
+        }
+        .admin-login-box h2 { font-size: 24px; margin-bottom: 5px; }
+        .admin-login-box p { color: #aaa; font-size: 13px; margin-bottom: 25px; }
+        .admin-login-box input {
+            width: 100%; padding: 12px 15px; border-radius: 10px;
+            border: 1px solid #444; background: #2a2a2a; color: white;
+            font-size: 15px; margin-bottom: 12px; outline: none;
+        }
+        .admin-login-box input:focus { border-color: var(--primary); }
+        .admin-login-submit {
+            width: 100%; padding: 13px; background: var(--primary);
+            color: white; border: none; border-radius: 10px;
+            font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 5px;
+        }
+        .admin-login-error {
+            color: var(--primary); font-size: 13px; margin-top: 10px; display: none;
+        }
+        .admin-login-close {
+            margin-top: 15px; background: none; border: none;
+            color: #aaa; cursor: pointer; font-size: 13px;
+        }
+
+        /* ===================== ADMIN PANEL ===================== */
+        .admin-panel {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0d0d0d; z-index: 4000; overflow-y: auto;
+        }
+        .admin-panel.active { display: block; }
+        .admin-header {
+            background: #111; border-bottom: 2px solid var(--primary);
+            padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .admin-header h1 { color: white; font-size: 20px; }
+        .admin-header h1 span { color: var(--primary); }
+        .admin-logout-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: bold;
+        }
+
+        .admin-body { padding: 30px; max-width: 1300px; margin: 0 auto; }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px; margin-bottom: 35px;
+        }
+        .stat-card {
+            background: #1a1a1a; border-radius: 14px; padding: 20px;
+            border: 1px solid #2a2a2a; text-align: center;
+        }
+        .stat-card .stat-icon { font-size: 32px; margin-bottom: 8px; }
+        .stat-card .stat-value { font-size: 26px; font-weight: bold; color: var(--primary); }
+        .stat-card .stat-label { color: #aaa; font-size: 13px; margin-top: 4px; }
+
+        /* Admin Tabs */
+        .admin-tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 10px 22px; border-radius: 25px; border: 1px solid #333;
+            background: #1a1a1a; color: #aaa; cursor: pointer; font-weight: bold; transition: 0.2s;
+        }
+        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Products Table */
+        .admin-table-wrap { overflow-x: auto; }
+        .admin-table {
+            width: 100%; border-collapse: collapse; color: #ddd;
+        }
+        .admin-table th {
+            background: #1f1f1f; padding: 12px 15px; text-align: left;
+            font-size: 13px; color: #aaa; border-bottom: 1px solid #333;
+        }
+        .admin-table td {
+            padding: 12px 15px; border-bottom: 1px solid #1e1e1e; vertical-align: middle;
+        }
+        .admin-table tr:hover td { background: #181818; }
+        .admin-table img { width: 55px; height: 55px; object-fit: cover; border-radius: 8px; }
+
+        .tbl-edit-btn {
+            background: #2a6eff; color: white; border: none; padding: 6px 14px;
+            border-radius: 8px; cursor: pointer; font-size: 13px; margin-right: 5px;
+        }
+        .tbl-del-btn {
+            background: var(--primary); color: white; border: none; padding: 6px 14px;
+            border-radius: 8px; cursor: pointer; font-size: 13px;
+        }
+
+        /* Add/Edit Product Form */
+        .product-form-box {
+            background: #1a1a1a; border-radius: 16px; padding: 25px;
+            border: 1px solid #2a2a2a; margin-bottom: 30px;
+        }
+        .product-form-box h3 { color: white; margin-bottom: 20px; font-size: 18px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { color: #aaa; font-size: 13px; }
+        .form-group input, .form-group select {
+            padding: 10px 14px; border-radius: 8px; border: 1px solid #333;
+            background: #222; color: white; font-size: 14px; outline: none;
+        }
+        .form-group input:focus { border-color: var(--primary); }
+        .form-actions { display: flex; gap: 12px; margin-top: 10px; }
+        .save-btn {
+            background: #27ae60; color: white; border: none; padding: 11px 25px;
+            border-radius: 10px; cursor: pointer; font-weight: bold;
+        }
+        .cancel-btn {
+            background: #333; color: white; border: none; padding: 11px 25px;
+            border-radius: 10px; cursor: pointer; font-weight: bold;
+        }
+
+        /* Orders Tab */
+        .orders-empty { text-align: center; padding: 60px; color: #555; font-size: 18px; }
+        .order-card {
+            background: #1a1a1a; border-radius: 12px; padding: 20px;
+            border: 1px solid #2a2a2a; margin-bottom: 15px;
+        }
+        .order-card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px;
+        }
+        .order-id { color: var(--primary); font-weight: bold; }
+        .order-date { color: #666; font-size: 13px; }
+        .order-status {
+            padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: bold;
+        }
+        .status-new { background: #1a4a2a; color: #2ecc71; }
+        .status-done { background: #1a2a4a; color: #3498db; }
+        .order-items { color: #ccc; font-size: 14px; margin-bottom: 8px; }
+        .order-total { color: var(--primary); font-weight: bold; font-size: 16px; }
+        .order-actions { display: flex; gap: 10px; margin-top: 12px; }
+        .order-done-btn {
+            background: #2a6eff; color: white; border: none; padding: 7px 18px;
+            border-radius: 8px; cursor: pointer; font-size: 13px;
+        }
+        .order-del-btn {
+            background: var(--primary); color: white; border: none; padding: 7px 18px;
+            border-radius: 8px; cursor: pointer; font-size: 13px;
+        }
+
+        /* Settings */
+        .settings-box {
+            background: #1a1a1a; border-radius: 16px; padding: 25px;
+            border: 1px solid #2a2a2a; margin-bottom: 20px;
+        }
+        .settings-box h3 { color: white; margin-bottom: 15px; }
+        .settings-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #222; }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-row label { color: #ccc; }
+        .settings-row input, .settings-row select {
+            padding: 8px 12px; border-radius: 8px; border: 1px solid #333;
+            background: #222; color: white; font-size: 14px;
+        }
+        .settings-save-btn {
+            background: var(--primary); color: white; border: none; padding: 11px 30px;
+            border-radius: 10px; cursor: pointer; font-weight: bold; margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+            .admin-body { padding: 15px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><span>GANTELMAN</span> STORE</div>
+    <div class="header-actions">
+        <button id="cartBtn" class="cart-icon-btn">🛒 <span id="cartCounter" class="cart-count">0</span></button>
+        <button id="themeToggle" class="theme-btn">Dark</button>
+        <button id="adminPanelBtn" class="admin-btn"> Admin</button>
+    </div>
+</header>
+
+<div class="hero">
+    <h1>GANTELMAN - 2026</h1>
+    <p>Siz kutgan premium sifat va uslub</p>
+</div>
+
+<div class="container">
+    
+    <h2 class="section-title">BMW va Mercedes To'plami</h2>
+    <div class="products-grid" id="section-bmw"></div>
+
+    <h2 class="section-title">Yozgi Kiyimlar</h2>
+    <div class="products-grid" id="section-yozgi"></div>
+
+    <h2 class="section-title">Qishki Kiyimlar</h2>
+    <div class="products-grid" id="section-qishki"></div>
+</div>
+
+<!-- Savat Modali -->
+<div id="cartModal" class="cart-modal">
+    <div class="cart-content">
+        <h2 style="margin-bottom: 15px;"> Savatchangiz</h2>
+        <div id="cartItemsList"></div>
+        <div style="margin-top: 20px; font-size: 20px; font-weight: bold; border-top: 2px solid #eee; padding-top: 10px;">
+            Jami: <span id="cartTotal">0</span> so'm
+        </div>
+        <button id="checkoutBtn" class="checkout-btn">Buyurtmani tasdiqlash</button>
+        <button onclick="closeModal()" style="margin-top: 15px; width: 100%; background: #eee; border: none; padding: 10px; border-radius: 10px; cursor: pointer;">Yopish</button>
+    </div>
+</div>
+
+<div id="toast" class="toast">Savatga qo'shildi!</div>
+
+<footer>
+    <p>© 2026 GANTELMAN STORE - Barcha huquqlar himoyalangan</p>
+</footer>
+
+<!-- ============ ADMIN LOGIN OVERLAY ============ -->
+<div id="adminLoginOverlay" class="admin-login-overlay">
+    <div class="admin-login-box">
+        <div style="font-size: 40px; margin-bottom: 10px;">🔐</div>
+        <h2>Admin Panel</h2>
+        <p>Faqat ruxsat berilgan foydalanuvchilar uchun</p>
+        <input type="text" id="loginUser" placeholder="Login" autocomplete="off" />
+        <input type="password" id="loginPass" placeholder="Parol" />
+        <button class="admin-login-submit" onclick="doLogin()">Kirish</button>
+        <div class="admin-login-error" id="loginError">❌ Login yoki parol noto'g'ri!</div>
+        <br>
+        <button class="admin-login-close" onclick="closeAdminLogin()">Bekor qilish</button>
+    </div>
+</div>
+
+<!-- ============ ADMIN PANEL ============ -->
+<div id="adminPanel" class="admin-panel">
+    <div class="admin-header">
+        <h1> <span>GANTELMAN</span> — Admin Panel</h1>
+        <div style="display:flex; gap:12px; align-items:center;">
+            <span style="color:#aaa; font-size:13px;"> Admin</span>
+            <button class="admin-logout-btn" onclick="adminLogout()">Chiqish</button>
+        </div>
+    </div>
+    <div class="admin-body">
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <div class="stat-value" id="statProducts">0</div>
+                <div class="stat-label">Jami mahsulot</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <div class="stat-value" id="statOrders">0</div>
+                <div class="stat-label">Buyurtmalar</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <div class="stat-value" id="statRevenue">0</div>
+                <div class="stat-label">Jami daromad (so'm)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <div class="stat-value" id="statDoneOrders">0</div>
+                <div class="stat-label">Bajarilgan buyurtmalar</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchTab('products')"> Mahsulotlar</button>
+            <button class="tab-btn" onclick="switchTab('orders')"> Buyurtmalar</button>
+            <button class="tab-btn" onclick="switchTab('settings')"> Sozlamalar</button>
+        </div>
+
+        <!-- PRODUCTS TAB -->
+        <div id="tab-products" class="tab-content active">
+            <div class="product-form-box" id="productFormBox">
+                <h3 id="formTitle"> Yangi mahsulot qo'shish</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Mahsulot nomi</label>
+                        <input type="text" id="pName" placeholder="Masalan: BMW Futbolkasi" />
+                    </div>
+                    <div class="form-group">
+                        <label>Narxi (so'm)</label>
+                        <input type="number" id="pPrice" placeholder="Masalan: 250000" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Rasm URL</label>
+                        <input type="text" id="pImg" placeholder="https://..." />
+                    </div>
+                    <div class="form-group">
+                        <label>Kategoriya</label>
+                        <select id="pCategory">
+                            <option value="bmw">BMW va Mercedes</option>
+                            <option value="yozgi">Yozgi Kiyimlar</option>
+                            <option value="qishki">Qishki Kiyimlar</option>
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" id="editingId" value="" />
+                <div class="form-actions">
+                    <button class="save-btn" onclick="saveProduct()"> Saqlash</button>
+                    <button class="cancel-btn" onclick="cancelEdit()">Bekor qilish</button>
+                </div>
+            </div>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table" id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Rasm</th>
+                            <th>Nomi</th>
+                            <th>Narxi</th>
+                            <th>Kategoriya</th>
+                            <th>Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ORDERS TAB -->
+        <div id="tab-orders" class="tab-content">
+            <div id="ordersContainer"></div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="tab-settings" class="tab-content">
+            <div class="settings-box">
+                <h3>🔑 Login ma'lumotlarini o'zgartirish</h3>
+                <div class="settings-row">
+                    <label>Login</label>
+                    <input type="text" id="newLogin" placeholder="Yangi login" />
+                </div>
+                <div class="settings-row">
+                    <label>Parol</label>
+                    <input type="password" id="newPassword" placeholder="Yangi parol" />
+                </div>
+                <button class="settings-save-btn" onclick="saveSettings()">Saqlash</button>
+            </div>
+            <div class="settings-box">
+                <h3> Ma'lumotlarni tozalash</h3>
+                <div class="settings-row">
+                    <label>Barcha buyurtmalarni o'chirish</label>
+                    <button class="tbl-del-btn" onclick="clearOrders()">O'chirish</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+const DEFAULT_PRODUCTS = [
+    { id: 1, name: "BMW Futbolkasi",    price: 250000, img: "https://images.uzum.uz/d1posfg9oh61u9a4f2f0/original.jpg", category: "bmw" },
+    { id: 2, name: "Mersedes Kiyimi",   price: 200000, img: "https://avatars.mds.yandex.net/i?id=49f08cbf14752bcf5e8f10de8cb27cc12ac27e8a-4538830-images-thumbs&n=13", category: "bmw" },
+    { id: 3, name: "BMW Komplekt",      price: 550000, img: "https://storage.vsemayki.ru/images/0/2/2588/2588441/previews/people_6_childrens_suits_with_hoodie_fullprint_front_white_500.jpg", category: "bmw" },
+    { id: 4, name: "Mersedes Komplekt", price: 550000, img: "https://storage.vsemayki.ru/images/0/1/1457/1457703/previews/people_1_mens_suits_with_hoodie_fullprint_front_white_700.jpg", category: "bmw" },
+    { id: 5, name: "Oq Futbolka",       price: 120000, img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500", category: "yozgi" },
+    { id: 6, name: "Classic Shortilar", price: 185000, img: "https://images.uzum.uz/d5tp7ubq9rkmv38q4hr0/original.jpg", category: "yozgi" },
+    { id: 7, name: "Yozgi Ko'ylak",     price: 240000, img: "https://ir.ozone.ru/s3/multimedia-1-z/7252969679.jpg", category: "yozgi" },
+    { id: 8, name: "Classic Kastyum",   price: 499000, img: "https://img.joomcdn.net/add69f8414d7068953ad82f07c6bf4243afaa833_original.jpeg", category: "yozgi" },
+    { id: 9, name: "Qishki Kurtka",     price: 980000, img: "https://images.uzum.uz/d4l7q7dv2sjnqk4jq5bg/original.jpg", category: "qishki" },
+    { id:10, name: "Oq Issiq Sviter",   price: 350000, img: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=500", category: "qishki" },
+    { id:11, name: "Teri Dublyonka",    price:1200000, img: "https://basket-28.wbbasket.ru/vol5261/part526133/526133659/images/big/1.webp", category: "qishki" },
+    { id:12, name: "Klassik Palto",     price: 850000, img: "https://sc04.alicdn.com/kf/Ab110869f66de471581c824c639c3175df/Mens-Double-Breasted-Woolen-Blend-Plaid-Overcoat-Winter-Parka-Classic-Lapel-Business-Casual-Warm-Customized-Color-Outerwear.jpg", category: "qishki" },
+];
+
+function getProducts() {
+    const saved = localStorage.getItem('gantelman_products');
+    return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+}
+function setProducts(p) { localStorage.setItem('gantelman_products', JSON.stringify(p)); }
+
+function getOrders() { return JSON.parse(localStorage.getItem('gantelman_orders') || '[]'); }
+function setOrders(o) { localStorage.setItem('gantelman_orders', JSON.stringify(o)); }
+
+function getCreds() {
+    return JSON.parse(localStorage.getItem('gantelman_creds') || '{"login":"s7032","password":"faxa2011"}');
+}
+function setCreds(c) { localStorage.setItem('gantelman_creds', JSON.stringify(c)); }
+
+// ============================================================
+//  CART
+// ============================================================
+let cart = JSON.parse(localStorage.getItem('gantelman_cart')) || [];
+
+function updateCart() {
+    localStorage.setItem('gantelman_cart', JSON.stringify(cart));
+    const count = cart.reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById('cartCounter').innerText = count;
+    renderCartItems();
+}
+
+function renderCartItems() {
+    const list = document.getElementById('cartItemsList');
+    const totalElem = document.getElementById('cartTotal');
+    list.innerHTML = cart.length === 0 ? '<p style="text-align:center; opacity:0.5;">Savat hozircha bo\'sh...</p>' : '';
+    let total = 0;
+    cart.forEach(item => {
+        total += item.price * item.qty;
+        list.innerHTML += `
+            <div class="cart-item">
+                <div>
+                    <strong>${item.name}</strong><br>
+                    <small style="color:var(--primary)">${item.price.toLocaleString()} so'm</small>
+                </div>
+                <div class="cart-controls">
+                    <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                    <span>${item.qty}</span>
+                    <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                </div>
+            </div>`;
+    });
+    totalElem.innerText = total.toLocaleString();
+}
+
+window.changeQty = function(id, delta) {
+    const item = cart.find(i => i.id === id);
+    if (item) {
+        item.qty += delta;
+        if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+    }
+    updateCart();
+};
+
+const modal = document.getElementById('cartModal');
+document.getElementById('cartBtn').onclick = () => { modal.classList.add('active'); renderCartItems(); };
+window.closeModal = () => modal.classList.remove('active');
+
+document.getElementById('themeToggle').onclick = function() {
+    document.body.classList.toggle('dark');
+    this.innerText = document.body.classList.contains('dark') ? 'Light' : 'Dark';
+};
+
+document.getElementById('checkoutBtn').onclick = () => {
+    if (cart.length === 0) return alert("Savat bo'sh!");
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const order = {
+        id: Date.now(),
+        date: new Date().toLocaleString('uz-UZ'),
+        items: cart.map(i => `${i.name} x${i.qty}`).join(', '),
+        total,
+        status: 'new'
+    };
+    const orders = getOrders();
+    orders.unshift(order);
+    setOrders(orders);
+    alert("Rahmat! Buyurtmangiz qabul qilindi. 2026-yilgi trendlar bilan birga bo'ling!");
+    cart = [];
+    updateCart();
+    closeModal();
+};
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2000);
+}
+
+// ============================================================
+//  RENDER PRODUCTS (shop)
+// ============================================================
+const CAT_SECTIONS = { bmw: 'section-bmw', yozgi: 'section-yozgi', qishki: 'section-qishki' };
+
+function renderShopProducts() {
+    const products = getProducts();
+    Object.values(CAT_SECTIONS).forEach(id => document.getElementById(id).innerHTML = '');
+    products.forEach(p => {
+        const secId = CAT_SECTIONS[p.category] || 'section-bmw';
+        document.getElementById(secId).innerHTML += `
+            <div class="card" data-id="${p.id}" data-name="${p.name}" data-price="${p.price}">
+                <div class="img-box"><img src="${p.img}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/260x280?text=No+Image'"></div>
+                <div class="card-info">
+                    <h3>${p.name}</h3>
+                    <span class="price">${p.price.toLocaleString()} so'm</span>
+                    <button class="buy-btn">Savatga qo'shish</button>
+                </div>
+            </div>`;
+    });
+    // rebind buy buttons
+    document.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const card = btn.closest('.card');
+            const id = parseInt(card.dataset.id);
+            const name = card.dataset.name;
+            const price = parseInt(card.dataset.price);
+            const existing = cart.find(i => i.id === id);
+            if (existing) { existing.qty++; } else { cart.push({ id, name, price, qty: 1 }); }
+            showToast(name + " savatga qo'shildi!");
+            updateCart();
+        });
+    });
+}
+
+// ============================================================
+//  ADMIN LOGIN
+// ============================================================
+document.getElementById('adminPanelBtn').onclick = () => {
+    document.getElementById('adminLoginOverlay').classList.add('active');
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+};
+
+window.closeAdminLogin = () => document.getElementById('adminLoginOverlay').classList.remove('active');
+
+window.doLogin = () => {
+    const creds = getCreds();
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value.trim();
+    if (u === creds.login && p === creds.password) {
+        document.getElementById('adminLoginOverlay').classList.remove('active');
+        openAdminPanel();
+    } else {
+        document.getElementById('loginError').style.display = 'block';
+    }
+};
+
+// Enter key support
+document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('adminLoginOverlay').classList.contains('active')) doLogin();
+});
+
+// ============================================================
+//  ADMIN PANEL
+// ============================================================
+function openAdminPanel() {
+    document.getElementById('adminPanel').classList.add('active');
+    refreshAdminStats();
+    renderAdminProducts();
+    renderOrders();
+}
+
+window.adminLogout = () => {
+    document.getElementById('adminPanel').classList.remove('active');
+};
+
+function refreshAdminStats() {
+    const products = getProducts();
+    const orders = getOrders();
+    document.getElementById('statProducts').innerText = products.length;
+    document.getElementById('statOrders').innerText = orders.length;
+    const rev = orders.reduce((s, o) => s + o.total, 0);
+    document.getElementById('statRevenue').innerText = rev.toLocaleString();
+    document.getElementById('statDoneOrders').innerText = orders.filter(o => o.status === 'done').length;
+}
+
+// Tabs
+window.switchTab = function(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+};
+
+// ---- Products ----
+function renderAdminProducts() {
+    const products = getProducts();
+    const tbody = document.getElementById('productsTableBody');
+    const catNames = { bmw: "BMW/Mercedes", yozgi: "Yozgi", qishki: "Qishki" };
+    tbody.innerHTML = products.map((p, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td><img src="${p.img}" alt="" onerror="this.src='https://via.placeholder.com/55?text=?'"></td>
+            <td>${p.name}</td>
+            <td style="color:var(--primary); font-weight:bold;">${p.price.toLocaleString()} so'm</td>
+            <td>${catNames[p.category] || p.category}</td>
+            <td>
+                <button class="tbl-edit-btn" onclick="editProduct(${p.id})"> Tahrirlash</button>
+                <button class="tbl-del-btn" onclick="deleteProduct(${p.id})"> O'chirish</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+window.saveProduct = function() {
+    const name = document.getElementById('pName').value.trim();
+    const price = parseInt(document.getElementById('pPrice').value);
+    const img = document.getElementById('pImg').value.trim();
+    const category = document.getElementById('pCategory').value;
+    const editingId = document.getElementById('editingId').value;
+
+    if (!name || !price || !img) return alert("Iltimos, barcha maydonlarni to'ldiring!");
+
+    const products = getProducts();
+    if (editingId) {
+        const idx = products.findIndex(p => p.id === parseInt(editingId));
+        if (idx !== -1) products[idx] = { ...products[idx], name, price, img, category };
+    } else {
+        const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        products.push({ id: newId, name, price, img, category });
+    }
+    setProducts(products);
+    cancelEdit();
+    renderAdminProducts();
+    renderShopProducts();
+    refreshAdminStats();
+    showToast('Mahsulot saqlandi!');
+};
+
+window.editProduct = function(id) {
+    const products = getProducts();
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pPrice').value = p.price;
+    document.getElementById('pImg').value = p.img;
+    document.getElementById('pCategory').value = p.category;
+    document.getElementById('editingId').value = p.id;
+    document.getElementById('formTitle').innerText = ' Mahsulotni tahrirlash';
+    document.getElementById('productFormBox').scrollIntoView({ behavior: 'smooth' });
+};
+
+window.deleteProduct = function(id) {
+    if (!confirm("Mahsulotni o'chirishni tasdiqlaysizmi?")) return;
+    let products = getProducts();
+    products = products.filter(p => p.id !== id);
+    setProducts(products);
+    renderAdminProducts();
+    renderShopProducts();
+    refreshAdminStats();
+};
+
+window.cancelEdit = function() {
+    document.getElementById('pName').value = '';
+    document.getElementById('pPrice').value = '';
+    document.getElementById('pImg').value = '';
+    document.getElementById('editingId').value = '';
+    document.getElementById('formTitle').innerText = ' Yangi mahsulot qo\'shish';
+};
+
+// ---- Orders ----
+function renderOrders() {
+    const orders = getOrders();
+    const container = document.getElementById('ordersContainer');
+    if (orders.length === 0) {
+        container.innerHTML = '<div class="orders-empty"> Hozircha buyurtmalar yo\'q</div>';
+        return;
+    }
+    container.innerHTML = orders.map(o => `
+        <div class="order-card" id="order-${o.id}">
+            <div class="order-card-header">
+                <span class="order-id">#${o.id}</span>
+                <span class="order-date"> ${o.date}</span>
+                <span class="order-status ${o.status === 'done' ? 'status-done' : 'status-new'}">
+                    ${o.status === 'done' ? ' Bajarildi' : ' Yangi'}
+                </span>
+            </div>
+            <div class="order-items">${o.items}</div>
+            <div class="order-total"> Jami: ${o.total.toLocaleString()} so'm</div>
+            <div class="order-actions">
+                ${o.status !== 'done' ? `<button class="order-done-btn" onclick="markOrderDone(${o.id})"> Bajarildi deb belgilash</button>` : ''}
+                <button class="order-del-btn" onclick="deleteOrder(${o.id})"> O'chirish</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+window.markOrderDone = function(id) {
+    const orders = getOrders();
+    const o = orders.find(x => x.id === id);
+    if (o) o.status = 'done';
+    setOrders(orders);
+    renderOrders();
+    refreshAdminStats();
+};
+
+window.deleteOrder = function(id) {
+    if (!confirm("Buyurtmani o'chirishni tasdiqlaysizmi?")) return;
+    let orders = getOrders();
+    orders = orders.filter(o => o.id !== id);
+    setOrders(orders);
+    renderOrders();
+    refreshAdminStats();
+};
+
+
+window.saveSettings = function() {
+    const login = document.getElementById('newLogin').value.trim();
+    const password = document.getElementById('newPassword').value.trim();
+    if (!login || !password) return alert("Login va parolni kiriting!");
+    setCreds({ login, password });
+    alert(" Login ma'lumotlari yangilandi!");
+    document.getElementById('newLogin').value = '';
+    document.getElementById('newPassword').value = '';
+};
+
+window.clearOrders = function() {
+    if (!confirm("Barcha buyurtmalarni o'chirishni tasdiqlaysizmi?")) return;
+    setOrders([]);
+    renderOrders();
+    refreshAdminStats();
+    alert(" Barcha buyurtmalar tozalandi.");
+};
+
+
+renderShopProducts();
+updateCart();
+</script>
+
+</body>
+</html>
